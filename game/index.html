@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>逆向俄罗斯方块大冒险</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 开始界面 -->
+    <div id="start-screen" class="screen active">
+        <div class="start-container">
+            <!-- 顶部绿叶装饰 -->
+            <div class="leaf-decoration">
+                <div class="leaf leaf-1"></div>
+                <div class="leaf leaf-2"></div>
+                <div class="leaf leaf-3"></div>
+                <div class="leaf leaf-4"></div>
+                <div class="leaf leaf-5"></div>
+                <div class="leaf leaf-6"></div>
+            </div>
+            
+            <!-- 右上角菜单 -->
+            <div class="top-menu">
+                <div class="menu-dots">...</div>
+                <div class="menu-icon">⚙</div>
+            </div>
+            
+            <!-- 游戏标题 -->
+            <div class="game-title-area">
+                <div class="game-logo">🧩</div>
+                <h1 class="game-title">逆向方块</h1>
+                <div class="game-subtitle">消除 · 拼图 · 冒险</div>
+            </div>
+
+            <!-- 拼图区域 -->
+            <div class="puzzle-section">
+                <h2 class="puzzle-title">还有<span id="levels-remaining">6</span>关完成冒险拼图</h2>
+                <div class="puzzle-board">
+                    <div class="puzzle-piece unlocked" data-piece="0">
+                        <div class="puzzle-image"></div>
+                    </div>
+                    <div class="puzzle-piece locked" data-piece="1"></div>
+                    <div class="puzzle-piece locked" data-piece="2"></div>
+                    <div class="puzzle-piece locked" data-piece="3"></div>
+                    <div class="puzzle-piece locked" data-piece="4"></div>
+                    <div class="puzzle-piece locked" data-piece="5"></div>
+                </div>
+            </div>
+            
+            <!-- 按钮区域 -->
+            <div class="buttons-section">
+                <!-- 第一行 -->
+                <div class="button-row">
+                    <div class="side-btn" data-feature="collection">
+                        <div class="side-btn-icon">⭐</div>
+                        <div class="side-btn-text">收藏</div>
+                    </div>
+                    <div class="main-btn event-btn" onclick="showToast('活动模式暂未开放')">
+                        <div class="event-text">
+                            <div class="event-title">新岁序开</div>
+                            <div class="event-subtitle">活动模式</div>
+                        </div>
+                        <div class="event-decoration">🏮</div>
+                    </div>
+                    <div class="side-btn" data-feature="subscribe">
+                        <div class="side-btn-icon">🔔</div>
+                        <div class="side-btn-text">订阅</div>
+                    </div>
+                </div>
+                
+                <!-- 第二行 -->
+                <div class="button-row">
+                    <div class="side-btn" data-feature="decorate">
+                        <div class="side-btn-icon">🎨</div>
+                        <div class="side-btn-text">装饰</div>
+                    </div>
+                    <div class="main-btn level-btn" onclick="startGame()">
+                        <div class="play-icon">▶</div>
+                        <div class="level-text">第 <span id="current-level">2</span> 关</div>
+                    </div>
+                    <div class="side-btn" data-feature="rank">
+                        <div class="side-btn-icon">🏆</div>
+                        <div class="side-btn-text">排行</div>
+                    </div>
+                </div>
+                
+                <!-- 第三行 -->
+                <div class="button-row">
+                    <div class="side-btn" data-feature="works">
+                        <div class="side-btn-icon">🖼️</div>
+                        <div class="side-btn-text">作品</div>
+                    </div>
+                    <div class="main-btn classic-btn" onclick="showToast('经典模式暂未开放')">
+                        <div class="play-icon">▶</div>
+                        <div class="mode-text">经典模式</div>
+                    </div>
+                    <div class="side-btn" data-feature="challenge">
+                        <div class="side-btn-icon">🎯</div>
+                        <div class="side-btn-text">全国挑战</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 游戏界面 -->
+    <div id="game-screen" class="screen">
+        <div class="game-container">
+            <!-- 顶部栏 -->
+            <div class="game-header">
+                <div class="settings-btn" onclick="showSettings()">⚙</div>
+                <div class="level-title">第 <span id="game-level">2</span> 关</div>
+                <div class="header-actions">
+                    <div class="action-btn" id="undo-btn" onclick="undoLastMove()">↩</div>
+                    <div class="action-btn" id="sound-btn" onclick="toggleSound()">🔊</div>
+                </div>
+            </div>
+            
+            <!-- 目标方块计数 -->
+            <div class="targets-section">
+                <div class="target-item">
+                    <div class="target-icon diamond">💎</div>
+                    <div class="target-count" id="count-diamond">28</div>
+                </div>
+                <div class="target-item">
+                    <div class="target-icon heart">❤️</div>
+                    <div class="target-count" id="count-heart">28</div>
+                </div>
+                <div class="target-item">
+                    <div class="target-icon square">🟧</div>
+                    <div class="target-count" id="count-square">28</div>
+                </div>
+                <div class="target-item">
+                    <div class="target-icon triangle">🔺</div>
+                    <div class="target-count" id="count-triangle">28</div>
+                </div>
+            </div>
+            
+            <!-- 游戏区域 -->
+            <div class="game-board-container">
+                <div class="game-board" id="game-board">
+                    <!-- 网格由JS生成 -->
+                </div>
+                <!-- 完成度提示 -->
+                <div class="progress-hint" id="progress-hint">完成 25%</div>
+            </div>
+            
+            <!-- 方块选择区 -->
+            <div class="pieces-section">
+                <div class="piece-slot" data-slot="0">
+                    <div class="game-piece" id="piece-0" draggable="true"></div>
+                </div>
+                <div class="piece-slot" data-slot="1">
+                    <div class="game-piece" id="piece-1" draggable="true"></div>
+                </div>
+                <div class="piece-slot" data-slot="2">
+                    <div class="game-piece" id="piece-2" draggable="true"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 复活弹窗 -->
+    <div id="revive-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title">复活</span>
+                <span class="modal-close" onclick="closeReviveModal()">✕</span>
+            </div>
+            <div class="modal-body">
+                <div class="revive-character">🐹</div>
+                <div class="revive-hammer">🔨</div>
+                <div class="revive-text">使用超级锤子消除方块！</div>
+                <div class="revive-count">本局剩余 <span class="highlight">3</span> 次</div>
+            </div>
+            <button class="revive-btn" onclick="reviveGame()">
+                <span class="video-icon">▶</span>
+                立即复活
+            </button>
+        </div>
+    </div>
+
+    <!-- 关卡完成弹窗 -->
+    <div id="level-complete-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title">挑战成功！</span>
+                <span class="modal-close" onclick="closeCompleteModal()">✕</span>
+            </div>
+            <div class="modal-body">
+                <div class="complete-icon">🎉</div>
+                <div class="complete-text">恭喜过关！</div>
+                <div class="stars-row">
+                    <span class="star-icon" id="complete-star-1">★</span>
+                    <span class="star-icon" id="complete-star-2">★</span>
+                    <span class="star-icon" id="complete-star-3">★</span>
+                </div>
+                <div class="unlock-text">拼图解锁 +1</div>
+            </div>
+            <button class="next-level-btn" onclick="nextLevel()">
+                下一关
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast提示 -->
+    <div id="toast" class="toast"></div>
+
+    <script src="game.js"></script>
+</body>
+</html>
